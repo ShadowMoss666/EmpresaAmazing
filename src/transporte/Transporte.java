@@ -1,66 +1,70 @@
 package transporte;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-
 import paquete.Paquete;
+import java.util.List;
 
-public class Transporte {
-	private String patente;
-	private double cargaMaxima;
-	private double valorPorViaje;
-	private Map<Integer, Paquete> paquetes;
+public abstract class Transporte {
+	private final String patente;
+	private final int volumenMax;
+	private final double valorViaje;
+	private boolean cargado;
+	private int volumenOcupado;
+	private double costoViajeCalculado;
+	private final List<Paquete> paquetesCargados;
 
-	public Transporte(String patente, double cargaMaxima, double valorPorViaje) {
+	public Transporte(String patente, int volMax, double valorViaje) {
+		if (patente == null || patente.isBlank() || volMax <= 0 || valorViaje < 0) {
+			throw new IllegalArgumentException("Datos de transporte inválidos");
+		}
 		this.patente = patente;
-		this.cargaMaxima = cargaMaxima;
-		this.valorPorViaje = valorPorViaje;
-		this.paquetes = new HashMap<Integer, Paquete>();
-	}
-
-	public void agregarPaquete(Paquete paq) {
-
-	}
-
-	public void quitarPaquete(Paquete paq) {
-
-	}
-
-	public boolean seEntregoPaquete() {
-		return false;
-	}
-
-	public double valorPorViaje() {
-		return 0;
-	}
-
-	public String toString() {
-		return "Patente: " + this.getPatente() + "\nCarga Maxima: " + this.getCargaMaxima() + "\nValor Por Viaje: "
-				+ this.getValorPorViaje();
+		this.volumenMax = volMax;
+		this.valorViaje = valorViaje;
+		this.paquetesCargados = new ArrayList<>();
+		this.cargado = false;
+		this.volumenOcupado = 0;
+		this.costoViajeCalculado = 0.0;
 	}
 
 	public String getPatente() {
 		return patente;
 	}
 
-	public double getCargaMaxima() {
-		return cargaMaxima;
+	public int getVolumenMax() {
+		return volumenMax;
 	}
 
-	public double getValorPorViaje() {
-		return valorPorViaje;
+	public double getValorViaje() {
+		return valorViaje;
 	}
 
-	public Map<Integer, Paquete> getPaquetes() {
-		return paquetes;
+	public boolean isCargado() {
+		return cargado;
 	}
 
-	public void setCargaMaxima(double cargaMaxima) {
-		this.cargaMaxima = cargaMaxima;
+	public int getVolumenOcupado() {
+		return volumenOcupado;
 	}
 
-	public void setValorPorViaje(double valorPorViaje) {
-		this.valorPorViaje = valorPorViaje;
+	public int getCantidadPaquetes() {
+		return paquetesCargados.size();
+	}
+
+	public List<Paquete> getPaquetesCargados() {
+		return Collections.unmodifiableList(paquetesCargados);
+	}
+
+	public boolean puedeAgregarPaquete(Paquete p) {
+		if (p == null || p.isCargado()) {
+			return false;
+		}
+		if (volumenOcupado + p.getVolumen() > volumenMax) {
+			return false;
+		}
+		return cumpleRestriccionTipo(p);
 	}
 
 }
