@@ -67,4 +67,30 @@ public abstract class Transporte {
 		return cumpleRestriccionTipo(p);
 	}
 
+	public void agregarCarga(Paquete p) {
+		if (!puedeAgregarPaquete(p)) {
+			throw new IllegalStateException("No se puede cargar el paquete en este transporte");
+		}
+		paquetesCargados.add(p);
+		volumenOcupado += p.getVolumen();
+		p.marcarCargado();
+	}
+
+	public void finalizarCarga() {
+		this.cargado = true;
+		this.costoViajeCalculado = calcularCostoViaje();
+	}
+
+	public double getCostoEntrega() {
+		if (!cargado) {
+			throw new IllegalStateException("El transporte no está cargado");
+		}
+		return costoViajeCalculado;
+	}
+
+	protected abstract boolean cumpleRestriccionTipo(Paquete p);
+
+	protected abstract double calcularCostoViaje();
+
+	public abstract boolean tieneCargaIdentica(Transporte otro);
 }
